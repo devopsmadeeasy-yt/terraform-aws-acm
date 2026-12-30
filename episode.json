@@ -1,0 +1,601 @@
+{
+  "series": "AWS",
+  "episode": 15,
+  "title": "AWS Certificate Manager",
+  "platform": "youtube",
+  "width": 1920,
+  "height": 1080,
+  "scenes": [
+    {
+      "duration": 3,
+      "type": "intro"
+    },
+    {
+      "type": "hook",
+      "duration": 14,
+      "headline": "From HTTP to trusted HTTPS",
+      "narration": "Understand certificates, prove domain control, and attach a validated ACM certificate to an existing ALB with Terraform.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Objective",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Domain",
+            "detail": "Prove control"
+          },
+          {
+            "label": "ACM",
+            "detail": "Issue certificate"
+          },
+          {
+            "label": "ALB",
+            "detail": "Serve HTTPS"
+          }
+        ],
+        "links": [
+          "validate",
+          "attach"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "What TLS protects",
+      "narration": "TLS encrypts traffic in transit and helps authenticate the server. HTTP alone does not provide these guarantees.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "TLS fundamentals",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "HTTP",
+            "detail": "Unencrypted connection"
+          },
+          {
+            "label": "HTTPS",
+            "detail": "TLS-protected connection"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "What is a certificate?",
+      "narration": "A certificate binds a public key to a hostname through a trusted issuer. The server proves it controls the paired private key.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "TLS fundamentals",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Issuer",
+            "detail": "Signs certificate"
+          },
+          {
+            "label": "Server",
+            "detail": "Presents certificate"
+          },
+          {
+            "label": "Client",
+            "detail": "Checks name and trust"
+          }
+        ],
+        "links": [
+          "sign",
+          "verify"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "The name must match",
+      "narration": "A browser validates hostname, validity period, and the trusted certificate chain. A certificate for one host does not automatically cover another.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "TLS fundamentals",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "web.example.com",
+            "detail": "Matches this certificate"
+          },
+          {
+            "label": "api.example.com",
+            "detail": "Requires coverage"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "ACM manages certificates",
+      "narration": "AWS Certificate Manager can request and manage TLS certificates for integrated services. With a managed non-exportable certificate, AWS holds the private key.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "ACM fundamentals",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "ACM",
+            "detail": "Certificate management"
+          },
+          {
+            "label": "ALB",
+            "detail": "Presents certificate to client"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 14,
+      "headline": "Public certificate vs private CA",
+      "narration": "Public certificates use a publicly trusted issuer. Private CA certificates require clients to trust your organization's CA and have separate pricing.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "ACM fundamentals",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Public ACM",
+            "detail": "Publicly trusted hostname"
+          },
+          {
+            "label": "Private CA",
+            "detail": "Organization trust chain"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 14,
+      "headline": "Request in the service's Region",
+      "narration": "An ALB uses a certificate from its own Region. CloudFront is a separate case: viewer certificates are requested in us-east-1.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "ACM fundamentals",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "ALB",
+            "detail": "Same AWS Region"
+          },
+          {
+            "label": "CloudFront",
+            "detail": "us-east-1"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "ACM must verify domain control",
+      "narration": "ACM supplies a validation CNAME. Place that exact name and value in the publicly authoritative hosted zone so ACM can validate the domain.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "DNS validation",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "ACM request",
+            "detail": "Provides CNAME"
+          },
+          {
+            "label": "Public DNS",
+            "detail": "Publishes exact token"
+          },
+          {
+            "label": "ACM",
+            "detail": "Checks and issues"
+          }
+        ],
+        "links": [
+          "publish",
+          "verify"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Validation DNS is not application DNS",
+      "narration": "The ACM CNAME proves domain control. Your application's existing DNS alias directs clients to the ALB; it does not replace the validation record.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "DNS validation",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "_token.web.example.com",
+            "detail": "ACM validation CNAME"
+          },
+          {
+            "label": "web.example.com",
+            "detail": "Application alias to ALB"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Keep the DNS token after issuance",
+      "narration": "Managed renewal requires an eligible certificate and publicly resolvable validation records. Keep that CNAME and monitor certificate expiry and renewal events.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Renewal",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Issued",
+            "detail": "Certificate in use"
+          },
+          {
+            "label": "CNAME",
+            "detail": "Remains resolvable"
+          },
+          {
+            "label": "Renewal",
+            "detail": "ACM checks eligibility"
+          }
+        ],
+        "links": [
+          "retain",
+          "renew"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "Where HTTPS terminates",
+      "narration": "A listener accepts HTTPS on port 443, presents the certificate and decrypts the front-end connection. Encrypting the backend hop is a separate configuration choice.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "ALB integration",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Client",
+            "detail": "HTTPS :443"
+          },
+          {
+            "label": "ALB listener",
+            "detail": "TLS termination"
+          },
+          {
+            "label": "Targets",
+            "detail": "HTTP or HTTPS"
+          }
+        ],
+        "links": [
+          "encrypted",
+          "forward"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Build on Route 53 and the ALB",
+      "narration": "Use the existing public zone, ALB and target group from the earlier lessons. The mock lab checks one hostname without issuing a certificate or provisioning AWS.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Lab scope",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Existing",
+            "detail": "Zone, ALB, target group"
+          },
+          {
+            "label": "This lesson",
+            "detail": "Certificate, CNAME, listener"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "code",
+      "duration": 14,
+      "headline": "Pin the Terraform and AWS provider versions",
+      "narration": "",
+      "filename": "versions.tf",
+      "language": "hcl",
+      "code": "terraform {\n  required_version = \"= 1.17.3\"\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"6.75.0\"\n    }\n  }\n}",
+      "chapter": "Terraform setup",
+      "notes": "Use the same isolated pins as the Route 53 lesson.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 15,
+      "headline": "Provide the existing development inputs",
+      "narration": "",
+      "filename": "variables.tf",
+      "language": "hcl",
+      "code": "variable \"region\" { type = string }\nvariable \"domain_name\" { type = string }\nvariable \"zone_id\" { type = string }\nvariable \"alb_arn\" { type = string }\nvariable \"target_group_arn\" { type = string }",
+      "chapter": "Terraform setup",
+      "notes": "Use your own domain, public zone and ALB only for an authorized live lab.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 9,
+      "headline": "Select the ALB Region",
+      "narration": "",
+      "filename": "provider.tf",
+      "language": "hcl",
+      "code": "provider \"aws\" {\n  region = var.region\n}",
+      "chapter": "Terraform setup",
+      "notes": "The certificate and ALB use the same Region.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 18,
+      "headline": "Request one DNS-validated certificate",
+      "narration": "",
+      "filename": "certificate.tf",
+      "language": "hcl",
+      "code": "resource \"aws_acm_certificate\" \"web\" {\n  domain_name       = var.domain_name\n  validation_method = \"DNS\"\n  tags              = { Environment = \"dev\" }\n  lifecycle {\n    create_before_destroy = true\n  }\n}",
+      "chapter": "Certificate",
+      "notes": "Replace safely with create-before-destroy. This example is one hostname.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 13,
+      "headline": "Read the one validation record",
+      "narration": "",
+      "filename": "validation-record.tf",
+      "language": "hcl",
+      "code": "locals {\n  dvo = one(aws_acm_certificate.web.domain_validation_options)\n}",
+      "chapter": "DNS validation",
+      "notes": "one() is intentional for a single domain; SAN sets need a different mapping.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 17,
+      "headline": "Publish ACM's exact CNAME",
+      "narration": "",
+      "filename": "validation-record.tf",
+      "language": "hcl",
+      "code": "resource \"aws_route53_record\" \"validation\" {\n  zone_id = var.zone_id\n  name    = local.dvo.resource_record_name\n  type    = local.dvo.resource_record_type\n  records = [local.dvo.resource_record_value]\n  ttl     = 300\n}",
+      "chapter": "DNS validation",
+      "notes": "Use the existing public hosted zone. Do not remove other DNS records.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 16,
+      "headline": "Wait for certificate validation",
+      "narration": "",
+      "filename": "validation.tf",
+      "language": "hcl",
+      "code": "resource \"aws_acm_certificate_validation\" \"web\" {\n  certificate_arn = aws_acm_certificate.web.arn\n  validation_record_fqdns = [\n    aws_route53_record.validation.fqdn\n  ]\n}",
+      "chapter": "Certificate issuance",
+      "notes": "This waits for issuance and creates the dependency for the listener.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 11,
+      "headline": "Reference the certificate after validation",
+      "narration": "",
+      "filename": "listener.tf",
+      "language": "hcl",
+      "code": "locals {\n  cert_arn = aws_acm_certificate_validation.web.certificate_arn\n}",
+      "chapter": "HTTPS listener",
+      "notes": "The local depends on completed ACM validation.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 20,
+      "headline": "Attach the validated certificate",
+      "narration": "",
+      "filename": "listener.tf",
+      "language": "hcl",
+      "code": "resource \"aws_lb_listener\" \"https\" {\n  load_balancer_arn = var.alb_arn\n  port              = 443\n  protocol          = \"HTTPS\"\n  ssl_policy        = \"ELBSecurityPolicy-TLS13-1-2-2021-06\"\n  certificate_arn   = local.cert_arn\n  default_action {\n    type             = \"forward\"\n    target_group_arn = var.target_group_arn\n  }\n}",
+      "chapter": "HTTPS listener",
+      "notes": "Port 443, TLS policy, validated cert and target group.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 14,
+      "headline": "Expose the two resource identifiers",
+      "narration": "",
+      "filename": "outputs.tf",
+      "language": "hcl",
+      "code": "output \"certificate_arn\" {\n  value = aws_acm_certificate_validation.web.certificate_arn\n}\noutput \"listener_arn\" {\n  value = aws_lb_listener.https.arn\n}",
+      "chapter": "Outputs",
+      "notes": "No private keys are requested or output.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 14,
+      "headline": "Run credential-free mock plans",
+      "narration": "",
+      "filename": "Terminal",
+      "language": "bash",
+      "code": "terraform init -backend=false\nterraform validate\nterraform test",
+      "chapter": "Offline verification",
+      "notes": "No AWS deployment. Assertions check DNS and listener configuration.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 11,
+      "headline": "Expected mock plan result",
+      "narration": "",
+      "filename": "Expected output",
+      "language": "text",
+      "code": "Success! 2 passed, 0 failed.",
+      "chapter": "Offline verification",
+      "notes": "Expected until the actual mock test runs. Not live TLS or DNS.",
+      "footer": ""
+    },
+    {
+      "type": "explanation",
+      "duration": 17,
+      "headline": "Verify the certificate and the HTTPS path",
+      "narration": "For an authorized dev deployment, check ACM status is ISSUED, resolve your existing hostname, then make an HTTPS request without bypassing certificate checks.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Live verification",
+      "notes": "Exact read-only verification steps are in lab-notes.txt.",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "ACM",
+            "detail": "ISSUED"
+          },
+          {
+            "label": "DNS",
+            "detail": "Hostname reaches ALB"
+          },
+          {
+            "label": "HTTPS",
+            "detail": "Valid trust and response"
+          }
+        ],
+        "links": [
+          "resolve",
+          "connect"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Know what you are paying for",
+      "narration": "The managed non-exportable public ACM certificate has no separate charge. ALB, DNS and running workloads still incur costs. Remove only dedicated resources after approval.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Cost and cleanup",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Mock lab",
+            "detail": "No AWS resources"
+          },
+          {
+            "label": "Live environment",
+            "detail": "ALB, DNS and workload costs"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 14,
+      "headline": "Certificate, validation, encrypted entry point",
+      "narration": "Request in the right Region, prove control using public DNS, wait for issuance, attach to an HTTPS listener and keep CNAMEs for renewal.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Recap",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Request",
+            "detail": "Managed certificate"
+          },
+          {
+            "label": "Validate",
+            "detail": "Public CNAME"
+          },
+          {
+            "label": "Serve",
+            "detail": "HTTPS on ALB"
+          }
+        ],
+        "links": [
+          "verify",
+          "attach"
+        ]
+      }
+    },
+    {
+      "duration": 10,
+      "type": "outro"
+    }
+  ]
+}

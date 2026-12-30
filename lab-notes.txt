@@ -1,0 +1,38 @@
+A single-domain public ACM certificate for an existing development ALB.
+No AWS credentials or resources are required for the mock plans. The example
+names and identifiers in tests are fixtures. Do not use them in a live account.
+Run Terraform 1.17.3 and AWS provider 6.75.0 in a disposable directory.
+terraform init -backend=false; terraform validate; terraform test.
+Two expected mock plan passes validate configuration only, not certificate
+issuance, public DNS, ALB traffic, TLS negotiation or certificate renewal.
+For a separately approved live dev deployment, own the public domain and its
+public hosted zone; use your real canonical host and existing ALB/target group
+in the same account and Region as the certificate. Provide all five variables.
+The existing ALB must have no conflicting HTTPS listener and must permit 443
+from intended clients. The application DNS record must already target the ALB.
+This example creates only its validation CNAME, not the application's DNS alias.
+ACM manages the non-exportable certificate and private key; do not export keys.
+The single-domain `one()` expression is not for SAN/wildcard sets. With multiple
+names, use distinct ACM validation records and deduplicate identical tokens.
+Wait for ACM ISSUED, then verify intended DNS and HTTPS from an authorized client.
+  aws acm describe-certificate --certificate-arn "$(terraform output -raw certificate_arn)"
+  curl -f https://YOUR_REAL_DEV_HOST/health
+Do not use curl -k. A successful connection requires correct DNS, network,
+certificate chain, hostname and application health. This is a procedure for
+an approved live lab, not output observed by this offline lesson.
+Keep the ACM validation CNAME in publicly resolvable DNS for managed renewal;
+certificate must also remain eligible for renewal. Monitor expiry and events.
+TLS terminates at the ALB; HTTPS from ALB to targets is a separate decision.
+ACM public non-exportable certs integrated with ELB have no separate cert charge;
+ALB hourly/LCU, Route 53 hosted zone/query and workload costs still apply.
+Review cleanup in an authorized environment: remove only this listener, cert
+and its dedicated validation record if no longer used. Preserve shared DNS,
+ALB, target group and any record supporting another certificate. For the mock
+lab just remove the temporary directory. Never run an unapproved apply/destroy.
+References:
+https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html
+https://docs.aws.amazon.com/acm/latest/userguide/dns-renewal-validation.html
+https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html
+https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/acm_certificate_validation
+https://developer.hashicorp.com/terraform/language/tests/mocking

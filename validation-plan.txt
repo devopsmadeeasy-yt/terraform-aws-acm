@@ -1,0 +1,1 @@
+Pinned Terraform 1.17.3, AWS provider 6.75.0; disposable HOME; initialize without backend, validate and run two mock plans. No AWS credentials, live DNS, issuance or deployment. Live TLS inspection only in a separately authorized dev lab.
